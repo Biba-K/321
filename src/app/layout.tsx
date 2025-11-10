@@ -1,10 +1,7 @@
-import type { Metadata } from 'next';
-import Nav from './components/Nav';
+import type { Metadata } from "next";
+import Nav from "@/app/components/Nav";  // ← вместо "./components/Nav"
 
-export const metadata: Metadata = {
-  title: 'Shop Admin',
-  description: 'CRUD магазин с админкой',
-};
+export const metadata: Metadata = { title: "Shop Admin" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

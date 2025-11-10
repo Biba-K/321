@@ -1,32 +1,21 @@
-'use client';
+// src/app/admin/page.tsx
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/auth";
+import { redirect } from "next/navigation";
 
-import ReduxProvider from '../components/ReduxProvider';
-import { useAppSelector } from '../lib/hooks';
+export default async function AdminPage() {
+  const session = await getServerSession(authOptions);
 
-function AdminScreen() {
-  const role = useAppSelector((s) => s.auth.user?.role ?? null);
+  // Не залогинен — на /auth
+  if (!session) redirect("/auth");
 
-  if (role !== 'admin') {
-    return (
-      <main style={{ padding: 16 }}>
-        <h1>Доступ запрещён</h1>
-        <p>Нужны права администратора. <a href="/auth">Войти</a></p>
-      </main>
-    );
-  }
+  // Нет прав admin — на /auth (или на /)
+  if ((session.user as any).role !== "admin") redirect("/auth");
 
   return (
-    <main style={{ padding: 16 }}>
-      <h1>Админ-панель</h1>
-      <p>Здесь позже будет CRUD товаров/категорий и заказы.</p>
+    <main style={{ padding: 20 }}>
+      <h1>Admin</h1>
+      <pre>{JSON.stringify(session.user, null, 2)}</pre>
     </main>
-  );
-}
-
-export default function AdminPage() {
-  return (
-    <ReduxProvider>
-      <AdminScreen />
-    </ReduxProvider>
   );
 }

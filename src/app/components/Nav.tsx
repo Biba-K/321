@@ -1,43 +1,29 @@
-'use client';
+import Link from "next/link";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/auth";
+import LogoutBtn from "./LogoutBtn";
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-
-const links = [
-  { href: '/products', label: 'Товары' },
-  { href: '/admin', label: 'Админ' },
-  { href: '/auth', label: 'Вход / Регистрация' },
-];
-
-export default function Nav() {
-  const path = usePathname();
+export default async function Nav() {
+  const session = await getServerSession(authOptions);
 
   return (
-    <nav
-      style={{
-        display: 'flex',
-        gap: '16px',
-        padding: '12px 16px',
-        borderBottom: '1px solid #ccc',
-      }}
-    >
-      {links.map(({ href, label }) => {
-        const active = path === href;
-        return (
-          <Link
-            key={href}
-            href={href}
-            style={{
-              fontWeight: active ? 700 : 400,
-              textDecoration: 'none',
-              borderBottom: active ? '2px solid black' : '2px solid transparent',
-              paddingBottom: 4,
-            }}
-          >
-            {label}
-          </Link>
-        );
-      })}
+    <nav style={{ display: "flex", gap: 12, padding: 12, borderBottom: "1px solid #eee" }}>
+      <Link href="/">Главная</Link>
+      <Link href="/products">Продукты</Link>
+      <Link href="/admin">Админ</Link>
+
+      <div style={{ marginLeft: "auto" }}>
+        {session?.user ? (
+          <>
+            <span style={{ marginRight: 8 }}>
+              {session.user.email} ({(session.user as any).role})
+            </span>
+            <LogoutBtn />
+          </>
+        ) : (
+          <Link href="/auth">Войти</Link>
+        )}
+      </div>
     </nav>
   );
 }
